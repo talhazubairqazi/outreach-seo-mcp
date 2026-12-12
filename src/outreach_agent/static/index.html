@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Outreach Agent — SEO / Local / AEO / GEO / LLM + Muse Meta AI</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #131a2e;
+      --panel-2: #1a2340;
+      --border: #263154;
+      --text: #e8eefc;
+      --muted: #93a3c8;
+      --accent: #6366f1;
+      --accent-2: #22d3ee;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
+      background: var(--panel);
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    h1 { font-size: 1.2rem; margin: 0; }
+    .subtitle { color: var(--muted); font-size: 0.85rem; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    button, .btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 9px 15px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      font-size: 0.85rem;
+    }
+    button.secondary, .btn.secondary {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    button:disabled { opacity: 0.6; cursor: wait; }
+    main { max-width: 1320px; margin: 0 auto; padding: 20px 24px; display: grid; gap: 20px; }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .stat-label { color: var(--muted); font-size: 0.8rem; }
+    .stat-value { font-size: 1.65rem; font-weight: 700; margin-top: 4px; }
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 960px) { .two-col { grid-template-columns: 1fr; } }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+    input, select, textarea {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      flex: 1;
+      min-width: 140px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; }
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+    }
+    .pill.qualified { border-color: var(--ok); color: var(--ok); }
+    .pill.disqualified { border-color: var(--bad); color: var(--bad); }
+    .pill.contacted { border-color: var(--accent-2); color: var(--accent-2); }
+    .score-chip { font-weight: 700; }
+    .high { color: var(--ok); }
+    .mid { color: var(--warn); }
+    .low { color: var(--bad); }
+    .muted { color: var(--muted); font-size: 0.82rem; }
+    .chat-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      min-height: 110px;
+      max-height: 240px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      font-size: 0.86rem;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Outreach Agent — 24/7 Lead Discovery &amp; SEO/AEO/GEO/LLM Verifier</h1>
+      <div class="subtitle" id="health-line">Connecting...</div>
+    </div>
+    <div class="actions">
+      <button id="run-btn" onclick="runNow()">Run Discovery Now</button>
+      <a class="btn secondary" href="/api/leads/export.csv">Export CSV</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="stats-grid">
+      <div class="card"><div class="stat-label">Total Discovered</div><div class="stat-value" id="stat-total">0</div></div>
+      <div class="card"><div class="stat-label">Verified Qualified</div><div class="stat-value" id="stat-qualified">0</div></div>
+      <div class="card"><div class="stat-label">Contacted</div><div class="stat-value" id="stat-contacted">0</div></div>
+      <div class="card"><div class="stat-label">Avg Opportunity Score</div><div class="stat-value" id="stat-opp">0</div></div>
+    </section>
+
+    <section class="two-col">
+      <div class="card">
+        <h3 style="margin-top:0">Instant SEO / Local / AEO / GEO / LLM Audit</h3>
+        <div class="row">
+          <input id="audit-name" placeholder="Business name (e.g. Acme Dental)" />
+          <input id="audit-url" placeholder="Website URL (e.g. https://example.com)" />
+          <input id="audit-loc" placeholder="City, State" />
+          <button onclick="runManualAudit()">Verify Lead</button>
+        </div>
+        <h3 style="margin:14px 0 8px">New 24/7 Campaign</h3>
+        <div class="row">
+          <input id="camp-name" placeholder="Campaign name" />
+          <input id="camp-niche" placeholder="Niche (e.g. plumber, medspa)" />
+          <input id="camp-loc" placeholder="Location (e.g. Miami, FL)" />
+          <button class="secondary" onclick="createCampaign()">Add Campaign</button>
+        </div>
+        <div id="campaigns-list" class="muted"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0">Muse Meta AI Strategist</h3>
+        <div class="row">
+          <input id="muse-q" placeholder="Ask Muse Meta AI which leads to pitch first..." />
+          <button onclick="askMuse()">Ask Muse</button>
+        </div>
+        <div class="chat-box" id="muse-reply">Ask Muse Meta AI about your discovered leads, top SEO/AEO/GEO gaps, or outreach angles.</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px">
+        <h3 style="margin:0">Discovered &amp; Verified Leads</h3>
+        <div class="row" style="margin:0">
+          <select id="filter-platform" onchange="loadLeads()">
+            <option value="">All Platforms</option>
+            <option value="google">Google</option>
+            <option value="instagram">Instagram</option>
+            <option value="facebook">Facebook</option>
+            <option value="threads">Threads</option>
+            <option value="x">X</option>
+            <option value="manual">Manual</option>
+          </select>
+          <select id="filter-status" onchange="loadLeads()">
+            <option value="">All Statuses</option>
+            <option value="qualified">Qualified</option>
+            <option value="contacted">Contacted</option>
+            <option value="disqualified">Disqualified</option>
+          </select>
+        </div>
+      </div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead>
+            <tr>
+              <th>Business</th>
+              <th>Platform</th>
+              <th>Opportunity</th>
+              <th>SEO / Local / AEO / GEO-LLM</th>
+              <th>Top Gaps &amp; Muse Pitch</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="leads-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    async function api(path, opts = {}) {
+      const res = await fetch(path, {
+        headers: { "Content-Type": "application/json" },
+        ...opts,
+      });
+      if (!res.ok) throw new Error(await res.text());
+      return res.json();
+    }
+
+    function scoreClass(v) {
+      return v >= 65 ? "high" : v >= 35 ? "mid" : "low";
+    }
+
+    async function loadHealth() {
+      const h = await api("/api/health");
+      const active = Object.entries(h.platforms_configured)
+        .map(([k, v]) => `${k}:${v ? "API" : "demo"}`)
+        .join(" | ");
+      document.getElementById("health-line").textContent =
+        `Scheduler: ${h.scheduler_active ? "24/7 ON" : "OFF"} (${h.interval_minutes}m) • Muse AI: ${h.muse_llm_configured ? h.muse_model : "heuristic fallback"} • ${active}`;
+    }
+
+    async function loadStats() {
+      const s = await api("/api/stats");
+      document.getElementById("stat-total").textContent = s.total_leads;
+      document.getElementById("stat-qualified").textContent = s.qualified_leads;
+      document.getElementById("stat-contacted").textContent = s.contacted_leads;
+      document.getElementById("stat-opp").textContent = s.avg_opportunity_score;
+    }
+
+    async function loadCampaigns() {
+      const list = await api("/api/campaigns");
+      document.getElementById("campaigns-list").innerHTML = list
+        .map(c => `<span class="pill">${c.name} (${c.niche} @ ${c.location || "any"})</span>`)
+        .join(" ");
+    }
+
+    async function loadLeads() {
+      const p = document.getElementById("filter-platform").value;
+      const st = document.getElementById("filter-status").value;
+      const params = new URLSearchParams();
+      if (p) params.set("platform", p);
+      if (st) params.set("status", st);
+      const leads = await api(`/api/leads?${params.toString()}`);
+      const tbody = document.getElementById("leads-body");
+      tbody.innerHTML = leads.map(l => {
+        const q = l.qualification || {};
+        const gaps = (q.top_gaps || []).join(" • ");
+        return `
+          <tr>
+            <td>
+              <strong>${l.business_name}</strong><br/>
+              <span class="muted">${l.location || ""}</span><br/>
+              ${l.website_url ? `<a href="${l.website_url}" target="_blank" style="color:var(--accent-2)">${l.website_url}</a>` : `<span class="muted">No website</span>`}
+            </td>
+            <td><span class="pill">${l.source_platform}</span></td>
+            <td><span class="score-chip ${scoreClass(l.opportunity_score)}">${l.opportunity_score}/100</span></td>
+            <td>
+              SEO: <b>${l.seo_score}</b> | Local: <b>${l.local_seo_score}</b><br/>
+              AEO: <b>${l.aeo_score}</b> | GEO/LLM: <b>${l.geo_llm_score}</b>
+            </td>
+            <td style="max-width:420px">
+              <div class="muted">${gaps || "Run audit to inspect gaps"}</div>
+              <div style="margin-top:4px">${q.outreach_message || ""}</div>
+            </td>
+            <td>
+              <span class="pill ${l.status}">${l.status}</span><br/>
+              <button class="secondary" style="margin-top:6px;padding:4px 8px;font-size:0.75rem" onclick="markContacted(${l.id})">Mark Contacted</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function runNow() {
+      const btn = document.getElementById("run-btn");
+      btn.disabled = true;
+      btn.textContent = "Running...";
+      try {
+        await api("/api/run-now", { method: "POST" });
+        await refreshAll();
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Run Discovery Now";
+      }
+    }
+
+    async function runManualAudit() {
+      const business_name = document.getElementById("audit-name").value.trim();
+      const website_url = document.getElementById("audit-url").value.trim();
+      const location = document.getElementById("audit-loc").value.trim();
+      if (!business_name || !website_url) return alert("Enter business name and URL");
+      await api("/api/audit", {
+        method: "POST",
+        body: JSON.stringify({ business_name, website_url, location }),
+      });
+      await refreshAll();
+    }
+
+    async function createCampaign() {
+      const name = document.getElementById("camp-name").value.trim();
+      const niche = document.getElementById("camp-niche").value.trim();
+      const location = document.getElementById("camp-loc").value.trim();
+      if (!name || !niche) return alert("Enter campaign name and niche");
+      await api("/api/campaigns", {
+        method: "POST",
+        body: JSON.stringify({ name, niche, location }),
+      });
+      await loadCampaigns();
+    }
+
+    async function markContacted(id) {
+      await api(`/api/leads/${id}/status`, {
+        method: "PATCH",
+        body: JSON.stringify({ status: "contacted" }),
+      });
+      await refreshAll();
+    }
+
+    async function askMuse() {
+      const question = document.getElementById("muse-q").value.trim();
+      if (!question) return;
+      const box = document.getElementById("muse-reply");
+      box.textContent = "Thinking...";
+      const res = await api("/api/muse/chat", {
+        method: "POST",
+        body: JSON.stringify({ question }),
+      });
+      box.textContent = `[${res.mode}]\n${res.reply}`;
+    }
+
+    async function refreshAll() {
+      await Promise.all([loadHealth(), loadStats(), loadCampaigns(), loadLeads()]);
+    }
+
+    refreshAll();
+    setInterval(refreshAll, 30000);
+  </script>
+</body>
+</html>

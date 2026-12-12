@@ -1,0 +1,18 @@
+# Secrets & local databases
+.env
+*.db
+*.sqlite
+*.sqlite3
+
+# Python / uv
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+dist/
+build/
+
+# IDE
+.vscode/
+.idea/
